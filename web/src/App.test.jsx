@@ -155,12 +155,13 @@ describe("Real-or-mock modal", () => {
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
-  test("MOCK first and REAL after /api/info answers Real (held on a promise), even though MOCK was not dismissed", async () => {
+  test("no modal while /api/info is in flight (held on a promise), then REAL when it answers Real: a Real lab never flashes MOCK", async () => {
     server.mode = "real";
     let release; const hold = new Promise((r) => { release = r; });
     vi.stubGlobal("fetch", vi.fn(async (url, opts) => { if (String(url).includes("/api/info")) await hold; return server.fetch(url, opts); }));
     render(<App />);
-    expect((await screen.findByTestId("mode-modal")).getAttribute("data-mode")).toBe("mock");
+    await screen.findByTestId("mode-badge");
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
     release();
     await waitFor(() => expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "real"));
     expect(screen.getByTestId("mode-modal")).toHaveTextContent("REAL");
@@ -178,11 +179,11 @@ describe("Real-or-mock modal", () => {
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
-  test("a server that does not answer reads as MOCK, the cautious label, and the page says so", async () => {
+  test("a server that does not answer shows no MOCK or REAL label (the mode is not known), and the page says so", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("down"); }));
     render(<App />);
-    expect(await screen.findByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
     expect(await screen.findByText(/Could not reach the lab server/)).toBeInTheDocument();
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 });
 

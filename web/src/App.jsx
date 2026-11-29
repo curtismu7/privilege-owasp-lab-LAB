@@ -22,10 +22,10 @@ export const TABS = [
   { id: "trace", label: "Trace", title: "Hops of the last run" },
   { id: "talk", label: "Talk track", title: "Talk track" },
 ];
-// The Real-or-mock modal's lines (it replaces the old banner). MOCK until /api/info answers, and if it fails. The server still sends its own `banner` in /api/info and /api/story (server tests pin it); the page no longer reads it.
+// The Real-or-mock modal's lines (it replaces the old simulation banner). No modal (mode null) until /api/info answers, and none if it fails. The server still sends its own `banner` in /api/info and /api/story (server tests pin it); the page no longer reads it.
 export const MODE_LINES = {
   mock: "Everything here is a mock: no PingOne tenant is contacted and nothing leaves this machine. Every coverage claim is static wording from the Privilege Capability Overview deck (page 21), and the category explanations are this lab's own summaries, not an OWASP rating.",
-  real: "The coverage wording is still the static deck content (the claims are not re-tested live); what is real is the evidence fetched read-only from your PingOne environment with worker credentials. The client secret is write-only: never shown, logged or returned.",
+  real: "The coverage wording, category explanations, story and diagram are still the static deck content, and no coverage claim is re-tested live. What is real is one read-only management-API call that reads your PingOne environment record through pingcli with worker credentials. The client secret is write-only: never shown, logged or returned.",
 };
 // Presenter mode: which talk-track sections go with which tab.
 const SAY = { coverage: ["The coverage table", "Read a category", "Name the gaps"], story: ["Open"], diagram: ["Follow the hops"], trace: ["Follow the hops"] };
@@ -149,7 +149,7 @@ export default function App() {
         </div>
         <p className="muted foot">Talk track: <a href="#talk" onClick={(e) => { e.preventDefault(); go("talk"); }}>on screen</a> or <code>docs/talk-track.md</code>. Keys: P presenter, Esc leave.</p>
       </main>
-      <ModeModal mode={real ? "real" : "mock"} lines={MODE_LINES} storageKey="powasp-mode" />
+      <ModeModal mode={info ? (real ? "real" : "mock") : null} lines={MODE_LINES} storageKey="powasp-mode" />
 
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={story?.talkTrack ?? []} />
     </div>
