@@ -25,7 +25,7 @@ export const TABS = [
 // The Real-or-mock modal's lines (it replaces the old simulation banner). No modal (mode null) until /api/info answers, and none if it fails. The server still sends its own `banner` in /api/info and /api/story (server tests pin it); the page no longer reads it.
 export const MODE_LINES = {
   mock: "Everything here is a mock: no PingOne tenant is contacted and nothing leaves this machine. Every coverage claim is static wording from the Privilege Capability Overview deck (page 21), and the category explanations are this lab's own summaries, not an OWASP rating.",
-  real: "The coverage wording, category explanations, story and diagram are still the static deck content, and no coverage claim is re-tested live. What is real is one read-only management-API call that reads your PingOne environment record through pingcli with worker credentials. The client secret is write-only: never shown, logged or returned.",
+  real: "The coverage wording, category explanations, story and diagram are still static deck content; no claim is re-tested live. What is real is one read-only call that reads your PingOne environment record through pingcli, signed in with worker credentials (the client secret is never shown or logged).",
 };
 // Presenter mode: which talk-track sections go with which tab.
 const SAY = { coverage: ["The coverage table", "Read a category", "Name the gaps"], story: ["Open"], diagram: ["Follow the hops"], trace: ["Follow the hops"] };

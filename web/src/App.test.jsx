@@ -146,7 +146,7 @@ describe("Real-or-mock modal", () => {
     expect(modal.textContent).toContain(MODE_LINES.mock);
     expect(MODE_LINES.mock).toMatch(/no PingOne tenant is contacted and nothing leaves this machine/);
     expect(MODE_LINES.mock).toMatch(/not an OWASP rating/);
-    expect(MODE_LINES.real).toMatch(/write-only/);
+    expect(MODE_LINES.real).toMatch(/one read-only call.*never shown or logged/);
     fireEvent.click(screen.getByTestId("mode-modal-ok"));
     expect(screen.queryByTestId("mode-modal")).toBeNull();
     unmount();
