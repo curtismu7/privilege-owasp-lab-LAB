@@ -193,9 +193,11 @@ test('GET /api/version in Mock is a labelled static-deck version; story and diag
     assert.equal(v.source, 'mock'); assert.match(v.note, /MOCK/);
     const s = await (await fetch(`${url}/api/story?vertical=healthcare`)).json();
     assert.match(s.intro, /Contoso Patient Access/);
+    assert.match(s.intro, /Contoso Health/); assert.doesNotMatch(s.intro, /AirGuard/);
     assert.deepEqual(s.verticals, ['banking', 'healthcare', 'retail', 'airlines']);
     const def = await (await fetch(`${url}/api/story`)).json();
     assert.match(def.intro, /Priya Nair/, 'no vertical -> the airline default');
+    assert.match(def.intro, /AirGuard Airlines/, 'the intro names the business');
     assert.match(JSON.stringify(def), /AirGuard Airlines/);
     assert.equal(def.cast.castOrg, 'AirGuard Airlines');
     assert.ok(!/Northwind|Fabrikam|Contoso|Meridian/.test(JSON.stringify(def)));
