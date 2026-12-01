@@ -139,6 +139,8 @@ export default function App() {
             {story.talkTrack.filter((t) => (SAY[tab] || ["Open"]).includes(t.title)).map((t) => <p key={t.title}><strong>{t.title}.</strong> {t.say}</p>)}
           </aside>
         )}
+        {/* Mock only: the cast is invented, so Real never names it beside a read of the visitor's own environment. */}
+        {tab === "coverage" && !presenter && story && info?.mode === "mock" && <p className="lede" data-testid="brand-intro">{story.intro}</p>}
         <div role="region" aria-label={current.label}>
           {/* Kept mounted on every tab, so a run streams on while the presenter shows the trace or the diagram. */}
           <div hidden={tab !== "coverage"}><ErrorBoundary resetKey={`${dataSignal}-${resetSignal}`} title="The coverage panel could not be shown" testId="commands-error"><CoveragePage info={info} vertical={vertical} dataSignal={dataSignal} resetSignal={resetSignal} presenter={presenter} onRunDone={setLastRun} focusKey={focusKey} /></ErrorBoundary></div>

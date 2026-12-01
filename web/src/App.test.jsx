@@ -89,6 +89,27 @@ describe("shell, mode modal and mode", () => {
     expect(screen.getByTestId("vertical")).toHaveTextContent("banking");
   });
 
+  // The first page (Coverage) has no business text of its own, so the story's intro is shown there too.
+  test("the Coverage page names the brand in Mock, follows the vertical, and shows it once", async () => {
+    render(<App />);
+    expect(await screen.findByTestId("brand-intro")).toHaveTextContent("AirGuard Airlines");
+    expect(screen.getByTestId("brand-intro")).toBeVisible();
+    fireEvent.change(screen.getByTestId("vertical"), { target: { value: "banking" } });
+    await waitFor(() => expect(screen.getByTestId("brand-intro")).toHaveTextContent("Fabrikam Bank"));
+    expect(screen.getByTestId("brand-intro")).not.toHaveTextContent("AirGuard");
+    fireEvent.click(screen.getByTestId("nav-story"));
+    expect(await screen.findByTestId("story")).toBeTruthy();
+    expect(screen.queryByTestId("brand-intro")).toBeNull();
+  });
+
+  test("in Real, the Coverage page does not name the invented business", async () => {
+    server = fakeServer({ realAvailable: true }); server.mode = "real"; vi.stubGlobal("fetch", server.fetch);
+    render(<App />);
+    await screen.findByTestId("vertical");
+    await waitFor(() => expect(screen.getByTestId("mode-badge").textContent).toBe("Real"));
+    expect(screen.queryByTestId("brand-intro")).toBeNull();
+  });
+
   test("the dark shell bar comes first and the old simulation banner is gone; the Mock badge shows", async () => {
     render(<App />);
     const bar = document.querySelector("header.shell-bar");

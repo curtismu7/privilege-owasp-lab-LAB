@@ -3,7 +3,7 @@
 // own code, pinned by its tests). The coverage wording is from the PingOne Privilege Capability Overview deck
 // (2 Nov 2026, page 21): the OWASP Agentic AI Top 10 table.
 export const TITLE = 'Privilege OWASP Lab';
-export const INTRO = 'The OWASP Agentic AI Top 10 (ASI01-ASI10) names the ten categories of risk that arise when software agents plan, remember, call tools and talk to each other. This lab walks {{castAdmin}} through each category, explains the threat in plain language, and shows what PingOne Privilege answers with for the {{castEnvName}} environment: the slide-21 coverage table, the ten categories as cards, and the Gateway vs AIGuard split.';
+export const INTRO = 'The OWASP Agentic AI Top 10 (ASI01-ASI10) names the ten categories of risk that arise when software agents plan, remember, call tools and talk to each other. This lab walks {{castAdmin}} of {{castOrg}} through each category, explains the threat in plain language, and shows what PingOne Privilege answers with for the {{castEnvName}} environment: the slide-21 coverage table, the ten categories as cards, and the Gateway vs AIGuard split.';
 
 // Simulation honesty banner (rule 2), defined here so every page and presenter mode show the same words.
 export const BANNER = {
