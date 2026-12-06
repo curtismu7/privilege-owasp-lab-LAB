@@ -4,6 +4,7 @@ import App, { MODE_LINES } from "./App";
 import { parseSseBlock } from "./components/CoverageShared";
 import ModeToggle from "./components/ModeToggle";
 import { setJsonView } from "./components/JsonPane";
+import { AIRLINE } from "../../server/src/brand/airlineBrand.js";
 
 // A fake lab server: just enough of /api for the page, with SSE runs built from a script of frames.
 const TABLE = JSON.stringify({ schemaVersion: "1.1", status: "success", message: "OWASP Agentic AI Top 10 coverage (deck p.21)", data: { rows: [
@@ -26,7 +27,7 @@ const COMMANDS = [
   { key: "asi03", title: "ASI03: Identity and Privilege Abuse", category: "The ten categories", label: "privilege-owasp dataset category", runnable: true, auth: true, prereqs: [{ title: "The source deck", command: "deck p.21" }, { title: "Run dataset", command: "privilege-owasp dataset category" }] },
   { key: "two-layers", title: "Gateway vs AIGuard", category: "Overview", label: "privilege-owasp dataset overview", runnable: true, auth: true, prereqs: [{ title: "The source deck", command: "deck p.21" }, { title: "Run dataset", command: "privilege-owasp dataset overview" }] },
 ];
-const STORY = (v) => ({ intro: `${v === "banking" ? "Dana Okafor at Fabrikam Bank" : v === "retail" ? "Jordan Ellis at Northwind Retail" : "Priya Nair at AirGuard Airlines"} asks what Privilege covers.`, verticals: ["banking", "healthcare", "retail", "airlines"], scenarios: [{ id: "asi03-identity-abuse", title: "ASI03: Identity and Privilege Abuse", commandKey: "asi03", say: "Least privilege for agents", lesson: "Per-user keys" }], facts: [{ id: "f", status: "UNVERIFIED", text: "summaries are ours" }], talkTrack: [{ title: "Open", say: "Say this first." }, { title: "Follow the hops", say: "Open the hops." }], tokenLabel: "MOCK" });
+const STORY = (v) => ({ intro: `${v === "banking" ? "Dana Okafor at Fabrikam Bank" : v === "retail" ? "Jordan Ellis at Northwind Retail" : `Priya Nair at ${AIRLINE.name}`} asks what Privilege covers.`, verticals: ["banking", "healthcare", "retail", "airlines"], scenarios: [{ id: "asi03-identity-abuse", title: "ASI03: Identity and Privilege Abuse", commandKey: "asi03", say: "Least privilege for agents", lesson: "Per-user keys" }], facts: [{ id: "f", status: "UNVERIFIED", text: "summaries are ours" }], talkTrack: [{ title: "Open", say: "Say this first." }, { title: "Follow the hops", say: "Open the hops." }], tokenLabel: "MOCK" });
 const sse = (frames, { trailing = true } = {}) => frames.map(([e, d]) => `event: ${e}\ndata: ${JSON.stringify(d)}`).join("\n\n") + (trailing ? "\n\n" : "");
 
 let server;
@@ -92,11 +93,11 @@ describe("shell, mode modal and mode", () => {
   // The first page (Coverage) has no business text of its own, so the story's intro is shown there too.
   test("the Coverage page names the brand in Mock, follows the vertical, and shows it once", async () => {
     render(<App />);
-    expect(await screen.findByTestId("brand-intro")).toHaveTextContent("AirGuard Airlines");
+    expect(await screen.findByTestId("brand-intro")).toHaveTextContent(AIRLINE.name);
     expect(screen.getByTestId("brand-intro")).toBeVisible();
     fireEvent.change(screen.getByTestId("vertical"), { target: { value: "banking" } });
     await waitFor(() => expect(screen.getByTestId("brand-intro")).toHaveTextContent("Fabrikam Bank"));
-    expect(screen.getByTestId("brand-intro")).not.toHaveTextContent("AirGuard");
+    expect(screen.getByTestId("brand-intro")).not.toHaveTextContent(AIRLINE.shortName);
     fireEvent.click(screen.getByTestId("nav-story"));
     expect(await screen.findByTestId("story")).toBeTruthy();
     expect(screen.queryByTestId("brand-intro")).toBeNull();

@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { CAST_TOKENS, DEFAULT_CAST, DEFAULT_VERTICAL, VERTICALS, fill, loadCast, unfilled, verticalFrom } from '../src/cast.js';
 import { buildStory, rawStory, renderTalkTrackMarkdown } from '../src/story.js';
 import { DATASETS } from '../src/commands.js';
 import { BANNER, FACTS, SCENARIOS } from '../src/storyData.js';
 import { rawDiagram, buildDiagram } from '../src/diagramData.js';
 import { mockOutput } from '../src/mockOutput.js';
+import { AIRLINE, RETIRED_AIRLINE_NAMES, findRetiredNames } from '../src/brand/airlineBrand.js';
 
 test('every {{token}} in the story and the diagram is defined in every vertical pack; four verticals', () => {
   assert.deepEqual(Object.keys(VERTICALS), ['banking', 'healthcare', 'retail', 'airlines']);
@@ -19,15 +22,15 @@ test('every {{token}} in the story and the diagram is defined in every vertical 
   assert.ok(!JSON.stringify(buildStory(DEFAULT_CAST)).includes('{{'));
 });
 
-test('the default vertical is airlines (AirGuard Airlines); an unknown id falls back to it; saved finance-era ids still work', () => {
+test('the default vertical is airlines (the shared AIRLINE brand); an unknown id falls back to it; saved finance-era ids still work', () => {
   assert.equal(DEFAULT_VERTICAL, 'airlines');
-  assert.equal(DEFAULT_CAST.castOrg, 'AirGuard Airlines');
-  assert.equal(DEFAULT_CAST.castHost, 'airguard');
+  assert.equal(DEFAULT_CAST.castOrg, AIRLINE.name);
+  assert.equal(DEFAULT_CAST.castHost, AIRLINE.host);
   assert.equal(verticalFrom(undefined), 'airlines');
   assert.equal(verticalFrom('__proto__'), 'airlines');
   assert.equal(verticalFrom('nope'), 'airlines');
   for (const id of ['banking', 'healthcare', 'retail', 'airlines']) assert.equal(verticalFrom(id), id);
-  assert.equal(loadCast(null).castOrg, 'AirGuard Airlines');
+  assert.equal(loadCast(null).castOrg, AIRLINE.name);
   assert.equal(loadCast(null, 'retail').castOrg, 'Northwind Retail');
   assert.equal(loadCast(null, 'banking').castOrg, 'Fabrikam Bank');
   assert.equal(loadCast(null, 'healthcare').castOrg, 'Contoso Health');
@@ -35,11 +38,12 @@ test('the default vertical is airlines (AirGuard Airlines); an unknown id falls 
 
 // Retired names: no other pack's brand, host or admin, and no earlier airline brand, may appear in the airline run.
 const RETIRED = ['Meridian Air', 'Meridian Journeys', 'Skyline Air', 'Northwind', 'Fabrikam', 'Contoso', 'Harbor', 'Vellum', 'Tessera', 'Dana Okafor', 'Jordan Ellis', 'Sam Whitfield', 'Storefront'];
-test('the airline run (story, diagram, every Mock dataset, the talk track, the seed) carries AirGuard Airlines and no retired or other-pack name', () => {
+test('the airline run (story, diagram, every Mock dataset, the talk track, the seed) carries the shared airline brand and no retired or other-pack name', () => {
   const cast = DEFAULT_CAST;
   const rendered = JSON.stringify([buildStory(cast), buildDiagram(cast), renderTalkTrackMarkdown(cast), cast.seed,
     ...Object.keys(DATASETS).map((k) => mockOutput(k, cast).text)]);
-  assert.match(rendered, /AirGuard Airlines/);
+  assert.ok(rendered.includes(AIRLINE.name), AIRLINE.name);
+  assert.deepEqual(findRetiredNames(rendered), [], 'no retired airline name in the airline run');
   assert.match(rendered, /Priya Nair/);
   for (const name of RETIRED) assert.ok(!rendered.includes(name), `retired name in the airline run: ${name}`);
   assert.ok(!/\{\{/.test(rendered), 'no unfilled token');
@@ -79,6 +83,19 @@ test('the two stated gaps are labelled as gaps, never as full coverage', () => {
   const text = JSON.stringify(SCENARIOS) + JSON.stringify(FACTS);
   assert.match(text, /fingerprint pinning/);
   assert.match(text, /gateway integration is in progress/i);
+});
+
+test('a customer.config override of the airline org still wins over the shared brand (the colleague\'s own choice)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'powasp-cast-'));
+  const file = path.join(dir, 'customer.config.json');
+  const old = RETIRED_AIRLINE_NAMES[0];
+  fs.writeFileSync(file, JSON.stringify({ cast: { org: old } }));
+  try {
+    const cast = loadCast(file, 'airlines');
+    assert.equal(cast.castOrg, old);
+    assert.ok(JSON.stringify(buildStory(cast)).includes(old), 'the override renders in the story');
+    assert.equal(loadCast(file, 'nope').castOrg, old, 'an unknown vertical falls back to airlines and the override still applies');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('customer.config can only set org, admin, envName and host, as short plain text with no URL or markup', () => {
