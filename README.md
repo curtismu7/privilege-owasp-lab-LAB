@@ -16,11 +16,11 @@ One page with five tabs in the Ping UI standard (dark shell bar with the Ping Re
 
 - **Coverage**: the slide-21 table (ten rows, green pills for full coverage, amber for the two stated gaps, the deck's footnote under the table), the ten category cards each with a "gap stated" chip where the deck states one, and a live-evidence card for Real. Every dataset streams in as server-sent events and renders as the easy-read table or key/value form, always as React text (control, bidi and ANSI escape characters show as visible escapes; output is capped on the client too).
 - **Story**: the vertical picker (airlines, the default and the PingAir Airlines story; banking, healthcare, retail), scenarios that open their dataset, and every claim with its status.
-
-The airline name comes from `server/src/brand/airlineBrand.js`, copied unchanged from AI-DEMO-Standalone `shared/brand/` and pinned by `brand.sha256` (its test fails if the copy is edited). A `customer.config.json` beside the compose file (copy `customer.config.example.json`) overrides the cast of the chosen vertical; an old copy that still sets `cast.org` to an earlier airline name keeps showing it, so delete that line (or the file) to get the default back.
 - **Diagram**: `coverage-flow` loaded by name from diagram-studio data (movable boxes, Simulate, speed, Reset positions).
 - **Trace**: the last run's hops in the shared evidence screens (sequence view, movie reel, step detail) with raw request/response and `traceparent`; Mock hops and tokens are labelled MOCK, Real redacts tokens.
 - **Talk track**, presenter mode (P / Esc) and Reset (stops the run, clears output and trace, restores diagram positions).
+
+The airline name comes from `server/src/brand/airlineBrand.js`, copied unchanged from AI-DEMO-Standalone `shared/brand/` and pinned by `brand.sha256` (its test fails if the copy is edited). A `customer.config.json` beside the compose file (copy `customer.config.example.json`) overrides the cast of the chosen vertical; an old copy that still sets `cast.org` to an earlier airline name keeps showing it, so delete that line (or the file) to get the default back.
 
 Shared code vendored, never imported: `web/src/evidence/` and `server/src/vendor/` from AI-DEMO-Standalone `shared/evidence` and `shared/hop-detail`; `scripts/lib/shelf-registry-rules.mjs` and `shelf-tags.json` from demo-shelf-LAB; `web/src/standalone-ui.css` (pinned by `scripts/check-ui-standard.sh`).
 
