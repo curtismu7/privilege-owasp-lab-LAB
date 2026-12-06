@@ -4,6 +4,7 @@
 // Each vertical also carries a `seed` (users, apps, groups, populations) that only the Mock output reads; every name is made up.
 import fs from 'node:fs';
 import { scanHosts } from './safety.js';
+import { AIRLINE } from './brand/airlineBrand.js';
 
 const TOKEN = /\{\{(\w+)\}\}/g;
 const MAX_CAST = 40;
@@ -38,7 +39,7 @@ export const VERTICALS = {
     },
   },
   airlines: {
-    castOrg: 'AirGuard Airlines', castAdmin: 'Priya Nair', castEnvName: 'AirGuard Passenger Services', castHost: 'airguard',
+    castOrg: AIRLINE.name, castAdmin: 'Priya Nair', castEnvName: `${AIRLINE.shortName} Passenger Services`, castHost: AIRLINE.host,
     seed: {
       users: [['Emma', 'Hartley'], ['Noah', 'Reyes'], ['Grace', 'Okafor'], ['Dana', 'Olsen'], ['Alice', 'Chen']],
       apps: [['Booking Web', 'WEB_APP'], ['Passenger Mobile App', 'NATIVE_APP'], ['Gate Agent SPA', 'SINGLE_PAGE_APP'], ['Rebooking Worker', 'WORKER']],

@@ -6,6 +6,7 @@ import { installNetguard } from '../src/netguard.js';
 import { parseTraceparent } from '../src/trace.js';
 import { buildReadableView } from '../src/readable.js';
 import { post, rawHttp, readSse, realEnv, withServer } from './helpers.js';
+import { AIRLINE } from '../src/brand/airlineBrand.js';
 
 test('GET /api/health is demo-health/1 and ready; GET only', async () => {
   await withServer(async (url) => {
@@ -193,13 +194,13 @@ test('GET /api/version in Mock is a labelled static-deck version; story and diag
     assert.equal(v.source, 'mock'); assert.match(v.note, /MOCK/);
     const s = await (await fetch(`${url}/api/story?vertical=healthcare`)).json();
     assert.match(s.intro, /Contoso Patient Access/);
-    assert.match(s.intro, /Contoso Health/); assert.doesNotMatch(s.intro, /AirGuard/);
+    assert.match(s.intro, /Contoso Health/); assert.ok(!s.intro.includes(AIRLINE.shortName));
     assert.deepEqual(s.verticals, ['banking', 'healthcare', 'retail', 'airlines']);
     const def = await (await fetch(`${url}/api/story`)).json();
     assert.match(def.intro, /Priya Nair/, 'no vertical -> the airline default');
-    assert.match(def.intro, /AirGuard Airlines/, 'the intro names the business');
-    assert.match(JSON.stringify(def), /AirGuard Airlines/);
-    assert.equal(def.cast.castOrg, 'AirGuard Airlines');
+    assert.ok(def.intro.includes(AIRLINE.name), 'the intro names the business');
+    assert.ok(JSON.stringify(def).includes(AIRLINE.name));
+    assert.equal(def.cast.castOrg, AIRLINE.name);
     assert.ok(!/Northwind|Fabrikam|Contoso|Meridian/.test(JSON.stringify(def)));
     assert.ok(!JSON.stringify(s).includes('{{'));
     assert.equal(s.cast.seed, undefined, 'the seed lists stay server-side');
@@ -209,7 +210,7 @@ test('GET /api/version in Mock is a labelled static-deck version; story and diag
     assert.ok(!JSON.stringify(d).includes('{{'));
     const odd = await (await fetch(`${url}/api/story?vertical=__proto__`)).json();
     assert.match(odd.intro, /Priya Nair/, 'unknown vertical -> default');
-    assert.equal(odd.cast.castOrg, 'AirGuard Airlines');
+    assert.equal(odd.cast.castOrg, AIRLINE.name);
   });
 });
 
